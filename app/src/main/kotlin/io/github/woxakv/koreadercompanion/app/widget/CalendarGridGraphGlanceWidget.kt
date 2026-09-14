@@ -2,9 +2,9 @@ package io.github.woxakv.koreadercompanion.app.widget
 
 import android.content.Context
 import androidx.glance.GlanceId
-import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import io.github.woxakv.koreadercompanion.app.MainActivity
 import io.github.woxakv.koreadercompanion.domain.usecase.GetMergedDailyReadingStatsUseCase
@@ -20,7 +20,7 @@ import java.time.LocalDate
 
 /**
  * The concrete GlanceAppWidget lives in :app (not :presentation) because it
- * needs actionStartActivity<MainActivity>(), and MainActivity lives here.
+ * needs MainActivity's Stats Intent, and MainActivity lives here.
  */
 class CalendarGridGraphGlanceWidget(
     private val getMergedDailyReadingStats: GetMergedDailyReadingStatsUseCase,
@@ -53,7 +53,10 @@ class CalendarGridGraphGlanceWidget(
             }
 
         provideContent {
-            CalendarGridGraphWidgetContent(bitmap = bitmap, onClick = actionStartActivity<MainActivity>())
+            CalendarGridGraphWidgetContent(
+                bitmap = bitmap,
+                onClick = actionStartActivity(MainActivity.statsIntent(context)),
+            )
         }
     }
 }

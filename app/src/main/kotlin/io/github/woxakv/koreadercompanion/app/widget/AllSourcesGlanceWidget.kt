@@ -3,7 +3,6 @@ package io.github.woxakv.koreadercompanion.app.widget
 import android.content.Context
 import android.content.Intent
 import androidx.glance.GlanceId
-import androidx.glance.action.actionStartActivity
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionRunCallback
@@ -36,7 +35,7 @@ private const val SETUP_MESSAGE = "Open KOReader Companion to set up"
 
 /**
  * The concrete GlanceAppWidget lives in :app (not :presentation) because it
- * needs actionStartActivity<MainActivity>()/actionStartActivity(Intent), and
+ * needs actionStartActivity(Intent) with MainActivity intents, and
  * MainActivity lives here. Peer of [CombinedGlanceWidget] that additionally
  * fetches and renders the Mihon "currently reading" card alongside the
  * KOReader one.
@@ -110,7 +109,9 @@ class AllSourcesGlanceWidget(
                 heatmapBitmap = bitmap,
                 onKoreaderBookClick = actionStartActivityIntent(koreaderTapIntent(context, book)),
                 onMihonBookClick = actionStartActivityIntent(mihonTapIntent(context, mihonBook)),
-                onOtherClick = actionStartActivity<MainActivity>(),
+                // Both the stats and heatmap sections; the two book rows above
+                // keep their own KOReader/Mihon-opening intents.
+                onOtherClick = actionStartActivityIntent(MainActivity.statsIntent(context)),
                 onRefreshClick = actionRunCallback<AllSourcesManualRefreshAction>(),
                 isRefreshing = isRefreshing,
                 bookEmptyStateMessage = bookEmptyStateMessage,

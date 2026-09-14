@@ -3,7 +3,7 @@ package io.github.woxakv.koreadercompanion.app.widget
 import android.content.Context
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.action.actionStartActivity
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import io.github.woxakv.koreadercompanion.app.MainActivity
 import io.github.woxakv.koreadercompanion.domain.usecase.GetMergedDailyReadingStatsUseCase
@@ -14,7 +14,7 @@ import java.time.LocalDate
 
 /**
  * The concrete GlanceAppWidget lives in :app (not :presentation) because it
- * needs actionStartActivity<MainActivity>(), and MainActivity lives here.
+ * needs MainActivity's Stats Intent, and MainActivity lives here.
  */
 class StatsGlanceWidget(
     private val getReadingStatsSummary: GetReadingStatsSummaryUseCase,
@@ -36,7 +36,7 @@ class StatsGlanceWidget(
         provideContent {
             StatsWidgetContent(
                 summary = summary,
-                onClick = actionStartActivity<MainActivity>(),
+                onClick = actionStartActivity(MainActivity.statsIntent(context)),
             )
         }
     }

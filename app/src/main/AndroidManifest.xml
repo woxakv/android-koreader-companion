@@ -6,6 +6,15 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
+        Required for Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS (Config screen's
+        "Allow background refresh" row - see BatteryOptimization.kt). Without this, AOSP's
+        RequestIgnoreBatteryOptimizations activity checks the caller for this permission on
+        entry and silently finishes() with no dialog and no error if it's missing - confirmed
+        by on-device testing (Palma 2, serial c9a2dd38): the button appeared to do nothing.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!--
         Package visibility (Android 11+): without this, PackageManager.getLaunchIntentForPackage
         silently returns null for Mihon and the "Currently Reading" Mihon card's tap-to-open
         becomes a no-op - no crash, no log, just nothing happens. KOReader doesn't need an entry
@@ -45,6 +54,18 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/currently_reading_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".app.widget.MihonCurrentlyReadingWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_mihon_currently_reading_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/mihon_currently_reading_widget_info" />
         </receiver>
 
         <receiver
