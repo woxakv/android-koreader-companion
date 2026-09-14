@@ -3,6 +3,15 @@
 All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.1] - 2026-09-14
+
+### Fixed
+- Mihon - Current Manga widget occasionally falling back to the generic
+  "Open KOReader Companion to set up" message even when Mihon access was
+  correctly granted and working — a transient read/decode failure of the
+  Mihon backup file was propagating uncaught instead of being handled the
+  same way the KOReader widget already handles its own transient failures.
+
 ## [0.2.0] - 2026-09-14
 
 ### Added

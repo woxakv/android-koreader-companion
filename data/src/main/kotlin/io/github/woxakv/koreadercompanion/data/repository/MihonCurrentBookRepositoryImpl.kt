@@ -37,6 +37,28 @@ class MihonCurrentBookRepositoryImpl @Inject constructor(
 ) : CurrentBookRepository {
 
     override suspend fun getCurrentBook(): Try<CurrentBook> {
+        val treeUriString = storageAccessRepository.grantedTreeUriString(StorageTarget.MIHON)
+            ?: return Try.Failure(KoreaderError.PermissionNotGranted)
+
+        // Mirrors CurrentBookRepositoryImpl's own top-level catch: readLatestBackup
+        // throws on anything unexpected (a transient SAF/DocumentsProvider hiccup,
+        // an incomplete GZIP read if this races Mihon's own autobackup write, a
+        // ProtoBuf decode failure) with nothing catching it internally - confirmed
+        // on-device as the actual cause of the Mihon widget intermittently falling
+        // back to the generic "Open KOReader Companion to set up" text (via the
+        // widget's own outer runCatching swallowing the exception to null) even
+        // though the folder is genuinely granted and the very next refresh succeeds.
+        // Classifying it into a real Try.Failure here instead lets that outer
+        // runCatching see an accurate, non-setup message rather than losing the
+        // exception's information entirely.
+        return try {
+            buildCurrentBook(treeUriString)
+        } catch (throwable: Throwable) {
+            Try.Failure(KoreaderError.Unknown(throwable.message ?: throwable.toString()))
+        }
+    }
+
+    private suspend fun buildCurrentBook(treeUriString: String): Try<CurrentBook> {
         // Each "nothing to show yet" case gets the error type that actually
         // matches it, not a single collapsed failure - PermissionNotGranted
         // and DataFolderNotFound both route through AppError.isSetupIssue()
@@ -46,9 +68,6 @@ class MihonCurrentBookRepositoryImpl @Inject constructor(
         // the exact lesson from this app's own finished-book-crash-fix plan
         // (KoreaderError.NoBookFound's message was wrong for a reused-error
         // situation there too).
-        val treeUriString = storageAccessRepository.grantedTreeUriString(StorageTarget.MIHON)
-            ?: return Try.Failure(KoreaderError.PermissionNotGranted)
-
         val backup = mihonBackupDataSource.readLatestBackup(treeUriString)
             ?: return Try.Failure(KoreaderError.DataFolderNotFound(treeUriString))
 
