@@ -16,6 +16,10 @@ sealed interface KoreaderError : AppError {
         override val message = "KOReader's statistics database could not be read."
     }
 
+    data object VocabularyUnavailable : KoreaderError {
+        override val message = "KOReader's vocabulary data could not be read."
+    }
+
     data object NoBookFound : KoreaderError {
         override val message = "No book currently open."
     }

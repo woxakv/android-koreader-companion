@@ -2,6 +2,7 @@ package io.github.woxakv.koreadercompanion.presentation.stats
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,10 +52,22 @@ fun StatsScreen(
     onSourceFilterSelected: (StatsSourceFilter) -> Unit,
     onGranularitySelected: (StatsGranularity) -> Unit,
     onHeatmapMetricSelected: (HeatmapMetric) -> Unit,
+    onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState())) {
-        Text("Stats", style = MaterialTheme.typography.titleLarge)
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                "Stats",
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "Refresh",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.clickable(onClick = onRefresh),
+            )
+        }
         Spacer(Modifier.height(16.dp))
 
         if (showSourceFilter) {

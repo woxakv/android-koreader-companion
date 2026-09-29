@@ -22,6 +22,10 @@ What works today:
   Week/Month/Year/All-Time table (reading time and pages broken into separate columns), a
   reading-activity heatmap that can shade by pages read or time read, and Day/Month/Year bar
   graphs for both reading time and pages read.
+- **Vocabulary** screen: Anki-style flashcards for words KOReader's vocabulary builder has logged,
+  filterable by book and language, with definitions parsed from KOReader's on-device dictionaries,
+  plus a browsable list of every filtered word — sortable A–Z, most recently added or most recently
+  studied (reversible) — where tapping a word opens its definition and the sentence it came from.
 - **Config** screen: re-grant or revoke any of the three storage folders (KOReader, Books, Mihon)
   at any time, not just when access is broken, plus a one-tap option to exempt the app from battery
   optimization so background widget refreshes actually run on schedule instead of being deferred by
@@ -129,6 +133,8 @@ data/local/saf/             PathSegmentResolver, DocumentTreeResolver, KoreaderF
                             StorageAccessLocalDataSource
 data/local/lua/              LuaChunkLoader, ReaderSettingsDataSource, HistoryDataSource
 data/local/db/                StatisticsDatabaseCopier, StatisticsSqliteDataSource
+data/local/dict/              Dictionary parsing and caching for vocabulary definitions
+data/local/srs/               Spaced-repetition scheduling for vocabulary cards
 data/local/epub/              EpubOpfLocator, EpubCoverExtractor, EpubCoverDataSource
 data/local/mihon/             MihonBackupDataSource, MihonCbzCoverDataSource, MihonCoverDataSource
 data/repository/              CurrentBookRepositoryImpl, MihonCurrentBookRepositoryImpl,
@@ -141,6 +147,8 @@ design-system/components/       ReadingProgressBar, BookCoverImage, FilterChipRo
 presentation/currentlyreading/  CurrentlyReadingViewModel, CurrentlyReadingScreen, StatsRowSection,
                                  ReadingActivitySection
 presentation/stats/              StatsViewModel, StatsScreen, BarChart
+presentation/vocabulary/         VocabularyViewModel, VocabularyDeckScreen, VocabularyReviewScreen,
+                                 VocabularyWordDetailScreen, TruncatableText
 presentation/config/             ConfigViewModel, ConfigScreen
 presentation/onboarding/         OnboardingViewModel, OnboardingScreen, GrantAccessPrompt
 presentation/navigation/          AppNavHost, BottomNav

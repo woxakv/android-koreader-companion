@@ -11,6 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -27,12 +30,17 @@ import io.github.woxakv.koreadercompanion.presentation.onboarding.OnboardingScre
 import io.github.woxakv.koreadercompanion.presentation.onboarding.OnboardingViewModel
 import io.github.woxakv.koreadercompanion.presentation.stats.StatsScreen
 import io.github.woxakv.koreadercompanion.presentation.stats.StatsViewModel
+import io.github.woxakv.koreadercompanion.presentation.vocabulary.VocabularyDeckScreen
+import io.github.woxakv.koreadercompanion.presentation.vocabulary.VocabularyReviewScreen
+import io.github.woxakv.koreadercompanion.presentation.vocabulary.VocabularyViewModel
+import io.github.woxakv.koreadercompanion.presentation.vocabulary.VocabularyWordDetailScreen
 
 object AppDestinations {
     const val ONBOARDING = "onboarding"
     const val CURRENTLY_READING = "currentlyReading"
     const val CONFIG = "config"
     const val STATS = "stats"
+    const val VOCABULARY = "vocabulary"
 }
 
 @Composable
@@ -144,7 +152,83 @@ fun AppNavHost(
                     onSourceFilterSelected = viewModel::onFilterSelected,
                     onGranularitySelected = viewModel::onGranularitySelected,
                     onHeatmapMetricSelected = viewModel::onHeatmapMetricSelected,
+                    onRefresh = viewModel::refresh,
                 )
+            }
+
+            composable(AppDestinations.VOCABULARY) {
+                val viewModel: VocabularyViewModel = hiltViewModel()
+                LaunchedEffect(Unit) { viewModel.refresh() }
+                val deck by viewModel.deck.collectAsState()
+                val filterOptions by viewModel.filterOptions.collectAsState()
+                val filterSelection by viewModel.filterSelection.collectAsState()
+                val currentCardIndex by viewModel.currentCardIndex.collectAsState()
+                val showAnswer by viewModel.showAnswer.collectAsState()
+                val wordList by viewModel.wordList.collectAsState()
+                val sortOrder by viewModel.sortOrder.collectAsState()
+                val sortReversed by viewModel.sortReversed.collectAsState()
+                val browsingWordIndex by viewModel.browsingWordIndex.collectAsState()
+                val dictionaryOptions by viewModel.dictionaryOptions.collectAsState()
+                val dictionaryIndex by viewModel.dictionaryIndex.collectAsState()
+                val isLoading by viewModel.isLoading.collectAsState()
+
+                val showingReview = remember { mutableStateOf(false) }
+
+                // getOrNull, not [index]: a refresh triggered by returning to
+                // this screen can shrink the list under a browsing index that
+                // was valid when it was set - falling back to the list is the
+                // safe read either way.
+                val browsedWord = browsingWordIndex?.let { wordList.getOrNull(it) }
+
+                if (browsedWord != null) {
+                    VocabularyWordDetailScreen(
+                        item = browsedWord,
+                        hasPrevious = (browsingWordIndex ?: 0) > 0,
+                        hasNext = (browsingWordIndex ?: 0) < wordList.lastIndex,
+                        dictionaryOptions = dictionaryOptions,
+                        dictionaryIndex = dictionaryIndex,
+                        onPrevious = viewModel::onBrowsePrevious,
+                        onNext = viewModel::onBrowseNext,
+                        onPreviousDictionary = viewModel::onPreviousDictionary,
+                        onNextDictionary = viewModel::onNextDictionary,
+                        onWordShown = viewModel::onWordShown,
+                        onClose = viewModel::onCloseBrowse,
+                    )
+                } else if (showingReview.value) {
+                    VocabularyReviewScreen(
+                        card = deck?.queue?.getOrNull(currentCardIndex),
+                        showAnswer = showAnswer,
+                        dictionaryOptions = dictionaryOptions,
+                        dictionaryIndex = dictionaryIndex,
+                        onReveal = viewModel::onRevealAnswer,
+                        onGrade = viewModel::onGrade,
+                        onPreviousDictionary = viewModel::onPreviousDictionary,
+                        onNextDictionary = viewModel::onNextDictionary,
+                        onWordShown = viewModel::onWordShown,
+                        onBack = { showingReview.value = false },
+                    )
+                } else {
+                    VocabularyDeckScreen(
+                        deck = deck,
+                        filterOptions = filterOptions,
+                        filterSelection = filterSelection,
+                        wordList = wordList,
+                        sortOrder = sortOrder,
+                        sortReversed = sortReversed,
+                        onBookFilterToggled = viewModel::onBookFilterToggled,
+                        onLanguageFilterToggled = viewModel::onLanguageFilterToggled,
+                        onSelectAllBooks = viewModel::onSelectAllBooks,
+                        onDeselectAllBooks = viewModel::onDeselectAllBooks,
+                        onSelectAllLanguages = viewModel::onSelectAllLanguages,
+                        onDeselectAllLanguages = viewModel::onDeselectAllLanguages,
+                        onSortOrderChanged = viewModel::onSortOrderChanged,
+                        onSortReversed = viewModel::onSortReversed,
+                        onWordSelected = viewModel::onWordSelected,
+                        onStudy = { showingReview.value = true },
+                        isLoading = isLoading,
+                        onRefresh = viewModel::refresh,
+                    )
+                }
             }
         }
 

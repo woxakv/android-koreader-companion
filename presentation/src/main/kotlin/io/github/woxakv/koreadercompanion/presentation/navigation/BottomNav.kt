@@ -14,6 +14,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +54,11 @@ val navItems: List<NavItem> = listOf(
         route = AppDestinations.STATS,
         label = "Stats",
         icon = Icons.Default.BarChart,
+    ),
+    NavItem(
+        route = AppDestinations.VOCABULARY,
+        label = "Vocabulary",
+        icon = Icons.Default.MenuBook,
     ),
     NavItem(
         route = AppDestinations.CONFIG,

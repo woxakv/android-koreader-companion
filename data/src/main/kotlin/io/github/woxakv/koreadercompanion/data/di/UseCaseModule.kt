@@ -9,6 +9,10 @@ import io.github.woxakv.koreadercompanion.domain.repository.MihonGrantRepository
 import io.github.woxakv.koreadercompanion.domain.repository.ReadingStatsRepository
 import io.github.woxakv.koreadercompanion.domain.repository.StatsFilterRepository
 import io.github.woxakv.koreadercompanion.domain.repository.StorageAccessRepository
+import io.github.woxakv.koreadercompanion.domain.repository.VocabDefinitionRepository
+import io.github.woxakv.koreadercompanion.domain.repository.VocabFilterRepository
+import io.github.woxakv.koreadercompanion.domain.repository.VocabReviewRepository
+import io.github.woxakv.koreadercompanion.domain.repository.VocabularyRepository
 import io.github.woxakv.koreadercompanion.domain.usecase.BucketDailyReadingStatsUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.GetCurrentBookUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.GetDailyReadingStatsUseCase
@@ -17,6 +21,12 @@ import io.github.woxakv.koreadercompanion.domain.usecase.GetMihonCurrentBookUseC
 import io.github.woxakv.koreadercompanion.domain.usecase.GetMihonDailyReadingStatsUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.GetReadingStatsSummaryUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.GetStatsSourceFilterUseCase
+import io.github.woxakv.koreadercompanion.domain.usecase.GetVocabDeckUseCase
+import io.github.woxakv.koreadercompanion.domain.usecase.GetVocabFilterOptionsUseCase
+import io.github.woxakv.koreadercompanion.domain.usecase.GetVocabFilterSelectionUseCase
+import io.github.woxakv.koreadercompanion.domain.usecase.GetVocabLanguageOptionsUseCase
+import io.github.woxakv.koreadercompanion.domain.usecase.GetVocabWordListUseCase
+import io.github.woxakv.koreadercompanion.domain.usecase.GradeVocabCardUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.GrantBooksAccessUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.GrantKoreaderAccessUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.GrantMihonAccessUseCase
@@ -29,6 +39,7 @@ import io.github.woxakv.koreadercompanion.domain.usecase.RevokeBooksAccessUseCas
 import io.github.woxakv.koreadercompanion.domain.usecase.RevokeKoreaderAccessUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.RevokeMihonAccessUseCase
 import io.github.woxakv.koreadercompanion.domain.usecase.SetStatsSourceFilterUseCase
+import io.github.woxakv.koreadercompanion.domain.usecase.SetVocabFilterSelectionUseCase
 
 /**
  * Domain's UseCases are plain classes with no Hilt annotations (domain stays
@@ -125,6 +136,59 @@ object UseCaseModule {
     @Provides
     fun provideIsMihonGrantNarrowUseCase(repository: MihonGrantRepository): IsMihonGrantNarrowUseCase =
         IsMihonGrantNarrowUseCase(repository)
+
+    @Provides
+    fun provideGetVocabFilterSelectionUseCase(repository: VocabFilterRepository): GetVocabFilterSelectionUseCase =
+        GetVocabFilterSelectionUseCase(repository)
+
+    @Provides
+    fun provideSetVocabFilterSelectionUseCase(repository: VocabFilterRepository): SetVocabFilterSelectionUseCase =
+        SetVocabFilterSelectionUseCase(repository)
+
+    @Provides
+    fun provideGetVocabLanguageOptionsUseCase(
+        repository: VocabDefinitionRepository,
+    ): GetVocabLanguageOptionsUseCase =
+        GetVocabLanguageOptionsUseCase(repository)
+
+    @Provides
+    fun provideGetVocabDeckUseCase(
+        vocabularyRepository: VocabularyRepository,
+        vocabReviewRepository: VocabReviewRepository,
+        vocabFilterRepository: VocabFilterRepository,
+        vocabDefinitionRepository: VocabDefinitionRepository,
+    ): GetVocabDeckUseCase =
+        GetVocabDeckUseCase(
+            vocabularyRepository,
+            vocabReviewRepository,
+            vocabFilterRepository,
+            vocabDefinitionRepository,
+        )
+
+    @Provides
+    fun provideGetVocabWordListUseCase(
+        vocabularyRepository: VocabularyRepository,
+        vocabReviewRepository: VocabReviewRepository,
+        vocabFilterRepository: VocabFilterRepository,
+        vocabDefinitionRepository: VocabDefinitionRepository,
+    ): GetVocabWordListUseCase =
+        GetVocabWordListUseCase(
+            vocabularyRepository,
+            vocabReviewRepository,
+            vocabFilterRepository,
+            vocabDefinitionRepository,
+        )
+
+    @Provides
+    fun provideGetVocabFilterOptionsUseCase(
+        vocabularyRepository: VocabularyRepository,
+        getVocabLanguageOptions: GetVocabLanguageOptionsUseCase,
+    ): GetVocabFilterOptionsUseCase =
+        GetVocabFilterOptionsUseCase(vocabularyRepository, getVocabLanguageOptions)
+
+    @Provides
+    fun provideGradeVocabCardUseCase(repository: VocabReviewRepository): GradeVocabCardUseCase =
+        GradeVocabCardUseCase(repository)
 
     @Provides
     fun provideBucketDailyReadingStatsUseCase(): BucketDailyReadingStatsUseCase =
