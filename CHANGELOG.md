@@ -3,6 +3,29 @@
 All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-09-29
+
+### Added
+- **Vocabulary** screen: Anki-style flashcards (SM-2 grading) for words KOReader's
+  vocabulary-builder plugin has logged, with real definitions parsed from KOReader's on-device
+  StarDict dictionaries, filterable by book and by inferred language.
+- A browsable list of every filtered word on the Vocabulary page — sortable A–Z, most recently
+  added, or most recently studied, with a reverse toggle — where tapping a word opens its
+  definition and the sentence it came from, with Previous/Next to step through the list.
+- Dictionary cycling on both the study and word-detail screens: page through every installed
+  dictionary that has an entry for a word, mirroring KOReader's own dictionary popup.
+- A "Refresh" action on the Vocabulary and Stats screens, matching the one Home already had.
+
+### Fixed
+- The Vocabulary page could take several minutes to load, and sometimes showed only the Study
+  button with no word list — caused by resolving every logged word's dictionary definition twice
+  per page load, plus opening and closing a new SQLite connection on every single word lookup
+  instead of reusing one per dictionary. Both fixed, and a permanent in-memory cache now makes
+  repeat visits near-instant instead of re-resolving from scratch every time.
+- The Vocabulary word-context excerpt (the sentence a word was looked up in) never actually
+  included the word itself, and StarDict entries with HTML entities (like `&nbsp;`) showed the
+  raw entity instead of the decoded character.
+
 ## [0.2.1] - 2026-09-14
 
 ### Fixed
